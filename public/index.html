@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TİTAN / Robot Satranç</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="/socket.io/socket.io.js"></script>
+<script defer src="client.js"></script>
+</head>
+<body>
+<header><b>/// &nbsp; TİTAN &nbsp; / &nbsp; 01</b><span id="net">Bağlanıyor…</span></header>
+<main>
+<section class="brand">
+<svg viewBox="0 0 300 184" width="245" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+<path opacity=".35" d="M0 95H300M150 0V184M35 34V15H54M246 15H265V34M35 150V169H54M246 169H265V150"/>
+<g id="half" fill="#101c24" stroke-width="3">
+<path d="M150 18L98 33 82 68 44 39 57 108 76 119 85 144 130 166 150 166"/>
+<path d="M150 18L125 57 82 68 97 111 129 125 150 166M75 62L76 119M97 111L85 144M125 57L150 85"/>
+<path fill="#ff6937" stroke="none" d="M96 80L143 92 136 105 106 96Z"/>
+<path d="M150 110L129 125M136 135H150M141 145H150"/>
+</g><use href="#half" transform="translate(300 0) scale(-1 1)"/>
+</svg>
+<h1>TİTAN</h1><strong>ROBOT SATRANÇ</strong>
+</section>
+<article>
+<form id="entry">
+<small>01 &nbsp; / &nbsp; ÇEVRİM İÇİ</small>
+<h2>İki kişilik lobi</h2>
+<label for="name">Pilot adı</label>
+<input id="name" maxlength="18" placeholder="Adını yaz" autocomplete="off" required>
+<button value="create" disabled>Oda oluştur <span>＋</span></button>
+<div class="line">veya</div>
+<label for="code">Oda kodu</label>
+<div class="pair"><input id="code" maxlength="6" placeholder="ABC123" autocomplete="off"><button value="join" disabled>Katıl →</button></div>
+</form>
+<section id="room" hidden>
+<small>ODA KODU</small>
+<div class="pair"><output id="key"></output><button id="copy">Kopyala</button></div>
+<h2 id="status"></h2>
+<div class="seat">Beyaz <b id="white"></b></div>
+<div class="seat">Siyah <b id="black"></b></div>
+<p id="hint"></p>
+<button id="leave">Odadan ayrıl</button>
+</section>
+<div id="msg" role="status"></div>
+</article>
+</main>
+<footer>V0.1 &nbsp; / &nbsp; BAĞLANTI TESTİ<span>PC &nbsp; • &nbsp; 1 VS 1</span></footer>
+</body></html>

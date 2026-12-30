@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+body{margin:0;min-width:870px;min-height:100vh;display:flex;flex-direction:column;color:#eff8fa;background:radial-gradient(ellipse at 30% 50%,#183a4680,transparent 55%),repeating-linear-gradient(0deg,#83e2ff08 0 1px,transparent 1px 54px),repeating-linear-gradient(90deg,#83e2ff08 0 1px,transparent 1px 54px),#080f16;font:16px Arial,sans-serif}
+header,footer{margin:0 5vw;padding:24px 0;border-bottom:1px solid #30404b;font:bold 13px monospace;letter-spacing:2px}
+footer{border:0;border-top:1px solid #30404b;color:#91a6b4}
+span{float:right}
+#net,.brand,small,#msg{color:#79e4ee}
+main{flex:1;display:flex;align-items:center;justify-content:space-evenly;max-width:1300px;width:100%;margin:auto;padding:36px 0}
+.brand{text-align:center}
+h1{font:italic 1000 clamp(82px,9vw,130px)/1 Arial;margin:10px 0;color:white;letter-spacing:-5px}
+strong{letter-spacing:8px;font: bold 18px monospace;letter-spacing:8px}
+article{width:414px;background:#101b25;border:1px solid #344956;border-top:3px solid #ff7445;padding:36px;box-shadow:0 32px 70px #0006}
+small,label{font:bold 13px monospace;letter-spacing:1px}
+h2{font-size:30px;margin:12px 0 30px}
+input,button{display:block;width:100%;border:1px solid #415463;padding:15px;margin-top:10px;color:white;background:#08121b;font-size:16px;min-width:0}
+button{cursor:pointer;font-weight:bold;background:#ff7846;color:#121a20;border-color:transparent}
+button:hover{filter:brightness(1.18)}
+button:disabled{opacity:.5}
+input:focus,button:focus-visible{outline:2px solid #79e4ee}
+.line{display:flex;align-items:center;gap:15px;color:#94a8b6;margin:24px 0;font-size:14px}
+.line:before,.line:after{content:'';height:1px;background:#354655;flex:1}
+.pair,.seat{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.pair button,#leave{width:fit-content;white-space:nowrap;background:#203541;color:#a5eff7;border-color:#477582}
+#code,output{font:bold 20px monospace;letter-spacing:4px;text-transform:uppercase}
+output{font-size:36px;user-select:all}
+#room h2{margin-top:34px}
+.seat{border-block-start:1px solid #344956;padding:18px 0}
+.seat b{overflow-wrap:anywhere}
+p{color:#b6c7d2;line-height:1.5}
+#msg:not(:empty){margin-top:18px;font-size:14px}
