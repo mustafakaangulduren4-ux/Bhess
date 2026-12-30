@@ -1,1 +1,1 @@
-{"name":"titan-satranc","version":"0.1.0","private":true,"type":"module","scripts":{"start":"node server.js","test":"node --test"},"engines":{"node":"24.x"},"dependencies":{"express":"^5.3.0","socket.io":"^4.8.4","three":"^0.188.0"},"devDependencies":{"socket.io-client":"^4.8.4"}}
+{"name":"titan-satranc","version":"0.2.0","private":true,"type":"module","scripts":{"start":"node server.js","test":"node --test"},"engines":{"node":"24.x"},"dependencies":{"express":"^5.3.0","socket.io":"^4.8.4","three":"^0.188.0"},"devDependencies":{"socket.io-client":"^4.8.4"}}

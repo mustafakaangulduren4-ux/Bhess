@@ -1,3 +1,4 @@
+import { start, snapshot, play } from './game.js';
 import express from 'express';
 import { createServer } from 'node:http';
 import { randomInt } from 'node:crypto';
@@ -12,6 +13,7 @@ export function lobby() {
   const io = new Server(http, { maxHttpBufferSize: 4096 });
   const rooms = new Map();
   app.get('/health', (_, res) => res.json({ ok: true }));
+  app.use('/three', express.static(import.meta.dirname + '/node_modules/three/build'));
   app.use(express.static(import.meta.dirname + '/public'));
 
   function createCode() {
@@ -24,8 +26,12 @@ export function lobby() {
 
   function broadcast(code, room) {
     const players = sides.map(side => room[side]?.name ?? null);
+    const full = players.every(Boolean);
+    if (!full) room.game = null;
+    else room.game ??= start();
+    const game = snapshot(room.game);
     for (const side of sides) {
-      room[side]?.emit('state', {code, side, players, full: players.every(Boolean)});
+      room[side]?.emit('state', {code, side, players, full, game});
     }
   }
 
@@ -42,6 +48,16 @@ export function lobby() {
     }
     socket.on('disconnect', leave);
     socket.on('leave', leave);
+    socket.on('move', data => {
+      const {code,side} = socket.data;
+      const room = rooms.get(code);
+      if (!room || room[side] !== socket) return;
+      if (data?.code !== code || !play(room.game,side,data)) {
+        socket.emit('notice','Hamle geçersiz. Sırayı ve hedefi kontrol et.');
+        return;
+      }
+      broadcast(code,room);
+    });
     socket.on('enter', data => {
       const fail = message => socket.emit('notice', message);
       if (socket.data.code) return fail('Önce mevcut odadan ayrıl.');
