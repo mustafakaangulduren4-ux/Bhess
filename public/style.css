@@ -107,3 +107,28 @@ body.piloting{overflow:hidden}
 #entry input:focus-visible+b{outline:2px solid white}
 #solo,#swap{background:#1b3746;color:#a5eff7;border:1px solid #477582}
 @media(max-height:820px){body:not(.playing) main{padding:12px 0}#entry h2{margin:8px 0 14px}body:not(.playing) article{padding:22px}#entry .line{margin:14px 0}body:not(.playing) header,footer{padding:15px 0}}
+body.dueling{overflow:hidden}
+.dueling header,.dueling article,.dueling #grid{display:none}
+.dueling #arena,.dueling #viewport{position:fixed;inset:0;width:100vw;height:100vh;aspect-ratio:auto}
+#fight{position:fixed;inset:0;z-index:8;pointer-events:none;font:16px monospace;background:radial-gradient(ellipse at center,transparent 50%,#08131f88)}
+#fight.hurt{box-shadow:inset 0 0 85px #ff3d27}
+.duelHead{margin:3vh auto;display:flex;justify-content:center;gap:18px;align-items:center}
+.duelHead>div,#controls,#power,#help:not(:empty){background:#061321ec;border:1px solid #426478;padding:12px 18px}
+.duelHead>div:not(#clock){width:32vw;max-width:450px}
+.duelHead strong,.duelHead output{display:block;font:bold 15px monospace;letter-spacing:0;color:#d9eaf4}
+#opponent{text-align:right}
+.duelHead progress{display:block;width:100%;height:13px;accent-color:#40f5e0;margin:6px 0}
+#opponent progress{accent-color:#ff7542;direction:rtl}
+#clock{font:bold 22px monospace}
+#fight #radar{position:absolute;inset:auto auto 4% 2%;width:min(17vh,160px);height:auto;border:1px solid #51758a}
+#fight.mapOnly #radar{width:52vh;inset:24% auto auto 50%;transform:translateX(-50%)}
+#fight.mapOnly #aim{display:none}
+#aim,#count,#controls,#power,#hit,#help{position:absolute;left:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+#aim{top:50%;font-size:30px;text-shadow:0 0 4px #000}
+#count{top:34%;font:bold 58px monospace;text-shadow:0 3px 8px #000}
+#controls{top:94%;font-size:clamp(11px,1vw,15px)}
+#power{top:85%;color:#79edfe}
+#power.guard{background:#0a4b64;border-color:#60e2fa}
+#hit{top:43%;font:bold 23px monospace;color:#ffb95a;text-shadow:0 2px 4px #000}
+#help{top:73%;color:#ffcf88}
+#outcome{padding:12px;background:#123a43;color:#95ffea;font-size:14px;line-height:1.4}

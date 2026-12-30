@@ -1,3 +1,4 @@
+import {combat} from './combat.js';
 import { pilotMode } from './pilot.js';
 import { robots } from './robots.js';
 import { createScene } from './scene.js';
@@ -7,8 +8,26 @@ let current, selected=null, draw, flat=false;
 const position = i => 'abcdefgh'[i%8]+(1+Math.floor(i/8));
 const team = side => side==='white'?'Beyaz':'Siyah';
 const viewport=el('viewport');
-let pilot=null;
+let pilot=null,battle=null,resultTimer;
+socket.on('duel',first=>{
+  if (!current?.game || battle) return;
+  pilot?.stop();
+  pilot=null;
+  battle=combat({draw,socket,current,first,position});
+});
+socket.on('combat',data=>battle?.receive(data));
 function show(state) {
+  battle?.stop();
+  battle=null;
+  const outcome=el('outcome');
+  if (!state?.game) outcome.hidden=true;
+  if (state?.game?.last?.duel) {
+    const {winner,hp,held}=state.game.last.duel;
+    outcome.hidden=false;
+    outcome.textContent=(winner===state.side?'Düelloyu kazandın. ':'Düelloyu kaybettin. ')+team(winner)+(held?' kareyi korudu. ':' kareyi aldı. ')+hp+' can kaldı.';
+    clearTimeout(resultTimer);
+    resultTimer=setTimeout(()=>outcome.hidden=true,6500);
+  }
   pilot?.stop();
   pilot=null;
   current=state;
@@ -95,6 +114,7 @@ function updateBoard() {
   el('status').textContent=g.winner ? team(g.winner)+' kazandı' : mine ? 'Hamle sırası sende' : current.bot ? 'ATLAS düşünüyor…' : 'Rakibin sırası';
   const last=g.last;
   el('last').textContent=last ? g.ply+'. hamle · '+robots[last.type].name+' '+position(last.from)+(last.capture?' × ':' → ')+position(last.to)+(last.promoted?' = Vezir':'') : 'İlk hamle beyazın';
+  if (last?.duel?.held) el('last').textContent=g.ply+'. hamle · '+position(last.from)+' → '+position(last.to)+' · Saldırı püskürtüldü';
   el('hint').textContent=(draw?'':'WebGL açılamadı. 2D görünüm etkin. ')+(g.winner?'Şah alındı. Yeni maç için odadan ayrılıp tekrar katıl.':mine?'Robotunu seç. WASD ile yürü, hedefte E ile onayla. Esc ile geri dön.':'Rakibinin hamlesi otomatik görünecek.');
   el('grid').replaceChildren();
   for (let j=0;j<64;j++) {

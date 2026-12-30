@@ -1,4 +1,4 @@
-import {robots} from './robots.js';
+import {robots,supportsDuel} from './robots.js';
 const el=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 
@@ -28,7 +28,7 @@ export function pilotMode({draw,socket,current,from,position,cancel}) {
     const prompt=el('prompt');
     prompt.classList.toggle('ready',server.ready);
     prompt.textContent=warning || (pending?'Onay bekleniyor…':server.fast?'Hızlı geçiş…':
-      server.ready?'E  ·  '+position(server.square)+(game.board[server.square]?' üzerindeki rakibi al':' karesine hamle yap'):
+      server.ready?'E  ·  '+position(server.square)+(supportsDuel(unit,game.board[server.square])?' · Düelloya gir':game.board[server.square]?' üzerindeki rakibi al':' karesine hamle yap'):
       'Boşluk  →  '+position(target)+(locked?'':'   /   Fareyle bakmak için sahneye tıkla'));
     for (const i of legal) cell(i).classList.toggle('aim',i===target);
     grid.querySelector('.here')?.classList.remove('here');

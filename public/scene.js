@@ -16,7 +16,7 @@ function part(root, color, x,y,z, w,h,d, shape=cube, lit=false) {
   return mesh;
 }
 
-function robot(type,side) {
+export function robot(type,side) {
   const root = new T.Group();
   const white = side==='white';
   const plate = white ? 0xdcebf4 : 0x41485b;
@@ -209,5 +209,5 @@ export function createScene(host) {
     eye.rotation.set(-tilt,-yaw,0,'YXZ');
     render();
   }
-  return Object.assign(boardView,{enter,exit,pilot});
+  return Object.assign(boardView,{enter,exit,pilot,renderer});
 }
