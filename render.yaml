@@ -3,6 +3,6 @@ services:
     name: titan-satranc
     runtime: node
     plan: free
-    buildCommand: npm ci --omit=dev
-    startCommand: npm start
+    buildCommand: node --check titan.cjs
+    startCommand: node titan.cjs
     healthCheckPath: /health
