@@ -117,16 +117,23 @@ export function createScene(host) {
     const tile = part(scene,color,x,-.035,z,.977,.07,.977);
     slots.push({tile,x,z});
   }
-  const render = ()=>renderer.render(scene,camera);
+  const eye = new T.PerspectiveCamera(74,1,.024,65);
+  const markers=new T.Group();
+  scene.add(markers);
+  let active=null;
+  const render = ()=>renderer.render(scene,active?eye:camera);
   function resize() {
     const size=host.clientWidth;
     if (!size) return;
-    renderer.setSize(size,size,false);
+    const h=host.clientHeight || size;
+    renderer.setSize(size,h,false);
+    eye.aspect=size/h;
+    eye.updateProjectionMatrix();
     render();
   }
   new ResizeObserver(resize).observe(host);
   resize();
-  return (board,side,flat) => {
+  function boardView(board,side,flat) {
     const sign = side==='white'?1:-1;
     const cos = flat ? .998 : .87;
     camera.position.set(0,16*cos,sign*16*Math.sqrt(1-cos*cos));
@@ -147,4 +154,60 @@ export function createScene(host) {
     });
     render();
   };
+
+  function exit() {
+    if (!active) return;
+    for (const slot of slots) {
+      if (!slot.mesh) continue;
+      slot.mesh.visible=true;
+      slot.mesh.position.set(slot.x,0,slot.z);
+    }
+    active.mesh.rotation.y=active.rotation;
+    markers.clear();
+    active=null;
+    resize();
+  }
+
+  function enter(from,board,moves) {
+    const mesh=slots[from].mesh;
+    active={mesh,rotation:mesh.rotation.y,height:robots[board[from].type].height};
+    for (const i of moves) {
+      const {x,z}=slots[i], color=board[i]?0xff652d:0x29f8ce;
+      const pad=new T.Group();
+      pad.position.set(x,.009,z);
+      pad.userData.index=i;
+      markers.add(pad);
+      for (const s of [-1,1]) {
+        part(pad,color,.46*s,0,0,.042,.012,.96,cube,true);
+        part(pad,color,0,0,.46*s,.96,.012,.042,cube,true);
+        for (const t of [-1,1]) part(pad,color,.45*s,.067,.45*t,.025,.14,.025,cube,true);
+      }
+      part(pad,color,0,0,0,.21,.01,.21,drum,true);
+    }
+    resize();
+  }
+
+  function pilot({x,z,yaw,pitch,third,target}) {
+    if (!active) return;
+    const fx=Math.sin(yaw), fz=-Math.cos(yaw);
+    const {mesh,height}=active;
+    mesh.visible=third;
+    mesh.position.set(x,0,z);
+    mesh.rotation.y=Math.PI-yaw;
+    for (const slot of slots) {
+      if (!slot.mesh || slot.mesh===mesh) continue;
+      const dx=slot.x-x,dz=slot.z-z,dist=Math.hypot(dx,dz);
+      const behind=-(dx*fx+dz*fz);
+      slot.mesh.visible=dist>.39 && !(third && behind>0 && behind<1.85 && Math.abs(dx*fz-dz*fx)<.44);
+    }
+    for (const pad of markers.children) {
+      pad.scale.y=pad.userData.index===target?2.45:1;
+    }
+    const tilt=third ? Math.min(1.24,Math.max(.16,.42+pitch*.55)) : pitch;
+    const offset=third ? 1.72*Math.cos(tilt) : 0;
+    eye.position.set(x-fx*offset,height*(third?.54:.82)+(third?1.72*Math.sin(tilt):0),z-fz*offset);
+    eye.rotation.set(-tilt,-yaw,0,'YXZ');
+    render();
+  }
+  return Object.assign(boardView,{enter,exit,pilot});
 }

@@ -1,3 +1,4 @@
+import { pilotMode } from './pilot.js';
 import { robots } from './robots.js';
 import { createScene } from './scene.js';
 const el = id => document.getElementById(id);
@@ -6,7 +7,10 @@ let current, selected=null, draw, flat=false;
 const position = i => 'abcdefgh'[i%8]+(1+Math.floor(i/8));
 const team = side => side==='white'?'Beyaz':'Siyah';
 const viewport=el('viewport');
+let pilot=null;
 function show(state) {
+  pilot?.stop();
+  pilot=null;
   current=state;
   selected=null;
   document.body.classList.toggle('playing',!!state?.game);
@@ -15,6 +19,7 @@ function show(state) {
   el('room').hidden = !state;
   el('msg').textContent = '';
   if (!state) return;
+  el('setup').hidden=!state.host || state.full;
   el('key').textContent = state.code;
   el('status').textContent = 'Rakip bekleniyor';
   el('hint').textContent = 'Kodu arkadaşınla paylaş. İkinci pilot katılınca yeni maç başlar.';
@@ -35,7 +40,14 @@ socket.on('disconnect', () => {
   el('msg').textContent = 'Bağlantı kesildi. Bağlanınca odaya tekrar gir.';
 });
 socket.on('state', show);
-socket.on('notice', msg => el('msg').textContent = msg);
+socket.on('notice', msg => {
+  pilot?.stop();
+  pilot=null;
+  selected=null;
+  if (current?.game) highlight();
+  el('msg').textContent=msg;
+});
+socket.on('position', pos=>pilot?.receive(pos));
 el('entry').onsubmit = e => {
   e.preventDefault();
   if (!socket.connected) return;
@@ -45,7 +57,8 @@ el('entry').onsubmit = e => {
     el('msg').textContent = '6 karakterli oda kodunu gir.';
     return;
   }
-  socket.emit('enter', {mode, code, name: el('name').value});
+  const color=el('entry').elements.color.value;
+  socket.emit('enter',{mode:mode==='bot'?'create':mode,bot:mode==='bot',color,code,name:el('name').value});
 };
 el('code').onkeydown = e => {
   if (e.key === 'Enter') {
@@ -53,6 +66,8 @@ el('code').onkeydown = e => {
     el('entry').requestSubmit(document.querySelector('[value=join]'));
   }
 };
+el('swap').onclick=()=>socket.emit('setup','switch');
+el('addBot').onclick=()=>socket.emit('setup','bot');
 el('leave').onclick = () => socket.emit('leave');
 el('copy').onclick = async () => {
   try {
@@ -77,10 +92,10 @@ function updateBoard() {
   }
   viewport.classList.toggle('flat',flat);
   draw?.(g.board,side,flat);
-  el('status').textContent=g.winner ? team(g.winner)+' kazandı' : mine ? 'Hamle sırası sende' : 'Rakibin sırası';
+  el('status').textContent=g.winner ? team(g.winner)+' kazandı' : mine ? 'Hamle sırası sende' : current.bot ? 'ATLAS düşünüyor…' : 'Rakibin sırası';
   const last=g.last;
   el('last').textContent=last ? g.ply+'. hamle · '+robots[last.type].name+' '+position(last.from)+(last.capture?' × ':' → ')+position(last.to)+(last.promoted?' = Vezir':'') : 'İlk hamle beyazın';
-  el('hint').textContent=(draw?'':'WebGL açılamadı. 2D görünüm etkin. ')+(g.winner?'Şah alındı. Yeni maç için odadan ayrılıp tekrar katıl.':mine?'Robotunu seç ve işaretli kareye tıkla. Esc seçimi kaldırır.':'Rakibinin hamlesi otomatik görünecek.');
+  el('hint').textContent=(draw?'':'WebGL açılamadı. 2D görünüm etkin. ')+(g.winner?'Şah alındı. Yeni maç için odadan ayrılıp tekrar katıl.':mine?'Robotunu seç. WASD ile yürü, hedefte E ile onayla. Esc ile geri dön.':'Rakibinin hamlesi otomatik görünecek.');
   el('grid').replaceChildren();
   for (let j=0;j<64;j++) {
     const i=side==='white' ? j^56 : j^7;
@@ -107,12 +122,21 @@ function updateBoard() {
       cell.append(label);
     }
     cell.onclick=()=>{
-      if (!mine || !socket.connected) return;
-      if (selected!==null && g.moves[selected].includes(i)) {
-        socket.emit('move',{code:current.code,from:selected,to:i,ply:g.ply});
-        selected=null;
-      } else selected=p?.side===side && selected!==i ? i : null;
+      if (pilot) return pilot.choose(i);
+      if (!mine || !socket.connected || p?.side!==side) return;
+      el('msg').textContent='';
+      selected=i;
       highlight();
+      if (!g.moves[i].length) {
+        el('msg').textContent='Bu robotun gidebileceği kare yok.';
+        return;
+      }
+      cell.blur();
+      pilot=pilotMode({draw,socket,current,from:i,position,cancel:()=>{
+        pilot=null;
+        selected=null;
+        highlight();
+      }});
     };
     el('grid').append(cell);
   }
@@ -130,7 +154,7 @@ function highlight() {
   el('selection').textContent=p ? robots[p.type].name+' · '+position(selected)+' · '+p.hp+' can · '+choices.length+' hedef' : g.winner?'Maç bitti':team(g.turn)+' oynuyor';
 }
 document.addEventListener('keydown',e=>{
-  if (e.key==='Escape' && current?.game) {selected=null;highlight();}
+  if (!pilot && e.key==='Escape' && current?.game) {selected=null;highlight();}
 });
 el('view').onclick=()=>{
   flat=!flat;

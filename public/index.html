@@ -9,7 +9,7 @@
 <script type="module" src="client.js"></script>
 </head>
 <body>
-<header><b>/// &nbsp; TİTAN &nbsp; / &nbsp; 02</b><span id="net">Bağlanıyor…</span></header>
+<header><b>/// &nbsp; TİTAN &nbsp; / &nbsp; 03</b><span id="net">Bağlanıyor…</span></header>
 <main>
 <section class="brand">
 <svg viewBox="0 0 300 184" width="245" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
@@ -24,15 +24,21 @@
 <h1>TİTAN</h1><strong>ROBOT SATRANÇ</strong>
 </section>
 <section id="arena" hidden>
+<div id="hud"><div id="instrument"><small id="mode"></small><h2 id="unit"></h2><div id="telemetry"></div></div><div id="reticle">＋</div><div id="prompt"></div><div id="keys"><b>WASD</b> Yürü　<b>Fare</b> Bak　<b>V</b> Kamera　<b>Tab / Tekerlek</b> Hedef　<b>Boşluk</b> Hızlı git　<b>E</b> Onayla　<b>Esc</b> İptal</div></div>
 <div id="viewport"><div id="grid"></div></div>
 </section>
 <article>
 <form id="entry">
-<small>02 &nbsp; / &nbsp; ÇEVRİM İÇİ</small>
-<h2>İki kişilik lobi</h2>
+<small>03 &nbsp; / &nbsp; ÇEVRİM İÇİ</small>
+<h2>Maç lobisi</h2>
 <label for="name">Pilot adı</label>
 <input id="name" maxlength="18" placeholder="Adını yaz" autocomplete="off" required>
+<fieldset><legend>Oda oluştururken rengin</legend>
+<label><input type="radio" name="color" value="white" checked><b>○ Beyaz</b></label>
+<label><input type="radio" name="color" value="black"><b>● Siyah</b></label>
+</fieldset>
 <button value="create" disabled>Oda oluştur <span>＋</span></button>
+<button id="solo" value="bot" disabled>Bota karşı oyna <span>ATLAS</span></button>
 <div class="line">veya</div>
 <label for="code">Oda kodu</label>
 <div class="pair"><input id="code" maxlength="6" placeholder="ABC123" autocomplete="off"><button value="join" disabled>Katıl →</button></div>
@@ -43,6 +49,7 @@
 <h2 id="status"></h2>
 <div class="seat">Beyaz <b id="white"></b></div>
 <div class="seat">Siyah <b id="black"></b></div>
+<div id="setup" hidden><button id="swap">Renk değiştir</button><button id="addBot">Bot ekle ve başla</button></div>
 <section id="match" hidden>
 <div id="selection"></div>
 <div id="last"></div>
@@ -55,5 +62,5 @@
 <div id="msg" role="status"></div>
 </article>
 </main>
-<footer>V0.2 &nbsp; / &nbsp; TAKTİK TAHTA<span>PC &nbsp; • &nbsp; 1 VS 1</span></footer>
+<footer>V0.3.1 &nbsp; / &nbsp; PİLOT MODU<span>PC &nbsp; • &nbsp; 1 VS 1</span></footer>
 </body></html>

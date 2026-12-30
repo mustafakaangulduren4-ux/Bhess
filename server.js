@@ -1,3 +1,5 @@
+import {chooseMove} from './bot.js';
+import {begin,steer,advance,location} from './navigation.js';
 import { start, snapshot, play } from './game.js';
 import express from 'express';
 import { createServer } from 'node:http';
@@ -7,6 +9,7 @@ import { Server } from 'socket.io';
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const sides = ['white', 'black'];
 
+const opposite=side=>side==='white'?'black':'white';
 export function lobby() {
   const app = express();
   const http = createServer(app);
@@ -25,37 +28,103 @@ export function lobby() {
   }
 
   function broadcast(code, room) {
-    const players = sides.map(side => room[side]?.name ?? null);
+    const players = sides.map(side => room.bot===side ? 'ATLAS · BOT' : room[side]?.name ?? null);
     const full = players.every(Boolean);
     if (!full) room.game = null;
     else room.game ??= start();
     const game = snapshot(room.game);
     for (const side of sides) {
-      room[side]?.emit('state', {code, side, players, full, game});
+      room[side]?.emit('state', {code,side,players,full,game,bot:room.bot,host:side===room.host});
+    }
+    if (room.bot && room.game?.turn===room.bot && !room.game.winner && !room.timer) {
+      room.timer=setTimeout(()=>{
+        room.timer=null;
+        if (rooms.get(code)!==room || room.game?.turn!==room.bot) return;
+        const move=chooseMove(room.game);
+        if (move && play(room.game,room.bot,move)) broadcast(code,room);
+      },750);
     }
   }
 
   io.on('connection', socket => {
+    let nav=null, timer=null;
+    function reset() {
+      clearInterval(timer);
+      timer=null;
+      nav=null;
+    }
+    function sendPosition() {
+      socket.emit('position',{...location(nav),from:nav.from,ply:nav.game.ply});
+    }
+    function run() {
+      if (timer) return;
+      let prev=performance.now();
+      timer=setInterval(()=>{
+        if (rooms.get(socket.data.code)?.game!==nav.game) return reset();
+        const now=performance.now();
+        advance(nav,Math.min(.08,(now-prev)/1000),now);
+        prev=now;
+        sendPosition();
+        if (!nav.dash && !nav.dx && !nav.dz) {
+          clearInterval(timer);
+          timer=null;
+        }
+      },1000/30);
+    }
     function leave() {
+      reset();
       const { code, side } = socket.data;
       const room = rooms.get(code);
       if (!room || room[side] !== socket) return;
       delete room[side];
       socket.data = {};
-      if (!room.white && !room.black) rooms.delete(code);
-      else broadcast(code, room);
+      if (!room.white && !room.black) {
+        clearTimeout(room.timer);
+        rooms.delete(code);
+      } else {
+        room.host=opposite(side);
+        broadcast(code, room);
+      }
       if (socket.connected) socket.emit('state', null);
     }
     socket.on('disconnect', leave);
     socket.on('leave', leave);
+    socket.on('setup', action=>{
+      const {code,side}=socket.data;
+      const room=rooms.get(code);
+      if (!room || room[side]!==socket || room.host!==side || room.game) return;
+      if (action==='switch') {
+        delete room[side];
+        socket.data.side=room.host=opposite(side);
+        room[room.host]=socket;
+      } else if (action==='bot') room.bot=opposite(side);
+      else return;
+      broadcast(code,room);
+    });
     socket.on('move', data => {
-      const {code,side} = socket.data;
-      const room = rooms.get(code);
-      if (!room || room[side] !== socket) return;
-      if (data?.code !== code || !play(room.game,side,data)) {
-        socket.emit('notice','Hamle geçersiz. Sırayı ve hedefi kontrol et.');
+      const {code,side}=socket.data;
+      const room=rooms.get(code), game=room?.game;
+      const invalid=()=>socket.emit('notice','Hamle geçersiz. Sırayı ve hedefi kontrol et.');
+      if (!game || room[side]!==socket || data?.code!==code || data.ply!==game.ply ||
+          game.turn!==side || game.winner) return invalid();
+      if (data.action==='select') {
+        reset();
+        nav=begin(game,side,data.from);
+        if (!nav) return invalid();
+        nav.game=game;
+        return sendPosition();
+      }
+      if (!nav || nav.game!==game || nav.from!==data.from) return invalid();
+      if (data.action==='cancel') return reset();
+      if (data.action==='walk' || data.action==='dash') {
+        if (!steer(nav,data,performance.now())) return invalid();
+        run();
         return;
       }
+      const {square,ready}=location(nav);
+      if (data.action!=='confirm' || !ready || data.to!==square ||
+          !play(game,side,{from:nav.from,to:square,ply:data.ply})) return invalid();
+      reset();
       broadcast(code,room);
     });
     socket.on('enter', data => {
@@ -66,13 +135,14 @@ export function lobby() {
       let code;
       if (data.mode === 'create') {
         code = createCode();
-        rooms.set(code, {});
+        const host=data.color==='black'?'black':'white';
+        rooms.set(code,{host,bot:data.bot===true?opposite(host):null});
       } else if (data.mode === 'join' && typeof data.code === 'string') {
         code = data.code.trim().toUpperCase();
       }
       const room = rooms.get(code);
       if (!room) return fail('Oda bulunamadı. Kodu kontrol et.');
-      const side = sides.find(s => !room[s]);
+      const side = data.mode==='create' ? room.host : sides.find(s => !room[s] && s!==room.bot);
       if (!side) return fail('Oda dolu. İki oyuncu bağlı.');
       socket.data = {code, side};
       socket.name = name;

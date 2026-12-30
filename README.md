@@ -1,19 +1,28 @@
-# TİTAN • Aşama 2 • v0.2.0
+# TİTAN • Aşama 3 • v0.3.1
 
-İki kişilik 3D robot satrancı. İkinci oyuncu katılınca tahta açılır. Beyaz başlar. Her oyuncu kendi robotlarını altta görür.
+Oda sahibi adını ve rengini seçer. Beyaz her zaman ilk hamleyi yapar.
+
+- **Bota karşı oyna** ile ATLAS karşı renkte oyuna girer. Siyahı seçersen ilk hamleyi bot yapar. Sunucuyu başlatman gerekir.
+- **Oda oluştur** ile davet kodu al. İkinci oyuncu boş rengi alır. Beklerken **Renk değiştir** veya **Bot ekle ve başla** düğmelerini kullanabilirsin. Maç başlayınca renkler sabitlenir.
+- Arkadaşının odasına girmek için adını ve kodu yazıp **Katıl** düğmesine bas. Formdaki renk seçimi yalnızca oluşturduğun odayı etkiler.
+- ATLAS tek zorluk düzeyinde çalışır. Sunucudaki bot.js hamleleri, olası taş kayıplarını ve rakibin bir sonraki cevabını değerlendirir.
 
 ## Nasıl oynanır?
 
-1. Sıra sendeyken kendi robotuna tıkla. Küçük harf etiketleri taşın Türkçe adının baş harfidir. Fareyi üzerinde tutarak adını ve canını görebilirsin.
-2. Turkuaz kareye tıklayarak ilerle veya turuncu çerçeveli rakibe tıklayarak onu al. Seçimi kaldırmak için Esc tuşuna bas.
-3. Görüş açısını değiştirmek için Üstten görünüm veya Eğik görünüm düğmesini kullan.
-4. Şahın tehdit altında kalabilir. Mat kontrolü yoktur. Şahı alınan kaybeder. Son sıradaki piyon otomatik vezir olur. Rok ve geçerken alma kapalıdır.
-5. Düello henüz yok. Rakip taş doğrudan alınır. Oyuncu ayrılırsa maç sıfırlanır ve odadaki diğer oyuncu lobide kalır.
+1. Sıra sendeyken hareket edebilen bir robotuna tıkla. Kamera robota geçer. Tahtada ve sağ üst haritada turkuaz hedefler boş, turuncu hedefler rakip taşlıdır.
+2. Fareyle bak. Tarayıcı fareyi kilitlemezse sahneye tıkla veya sol tuşu basılı tutup sürükle. V ile dış kamera ve birinci şahıs arasında geçiş yap.
+3. WASD ile bakış yönüne göre yürü. Sağ üstteki sarı ok konumunu gösterir. Yürüyüş bir hamle ön izlemesidir. Başka karelerden geçebilirsin, sadece işaretli karelerde bitirebilirsin.
+4. Hızlı ulaşmak için Tab, Shift+Tab veya fare tekerleğiyle hedefi değiştir. Sol üstte hedefin adını, küçük haritada beyaz çerçevesini göreceksin. Boşluk ile o kareye git.
+5. Hedefte dur ve E ile onayla. Ekranda gösterilen mevcut kare geçerlidir. E tuşu olmadan hamle kaydedilmez. Esc hamleyi iptal edip tahtaya döner. Rakip yalnızca kesinleşmiş hamleyi görür.
+6. Örnek olarak e2 piyonunu seç, Tab ile e4 hedefine geç, Boşluk ile git. Ekranda e4 için onay çıkınca E tuşuna bas.
+7. Şahın tehdit altında kalabilir. Mat kontrolü yoktur. Şahı alınan kaybeder. Son sıradaki piyon otomatik vezir olur. Rok ve geçerken alma kapalıdır.
+8. Düello henüz yok. Rakip taş doğrudan alınır. Oyuncu ayrılırsa maç sıfırlanır ve odadaki diğer oyuncu lobide kalır.
 
 ## Dosyalar
 
 - server.js ve game.js oda durumunu, sırayı, canı ve geçerli hamleleri sunucuda yönetir.
-- public/robots.js altı robotun boy, can, hız ve hasar ayarlarını içerir. Hız ve hasar henüz oynanışı etkilemez. Ayar değişikliğinde sunucuyu yeniden başlat ve tarayıcıyı yenile.
+- public/robots.js altı robotun boy, can, hız ve hasar ayarlarını içerir. Yürüme hızı saniyede speed / 4 kare, hızlı geçiş saniyede 9 karedir. Hasar henüz kullanılmaz. Ayar değişikliğinde sunucuyu yeniden başlat ve tarayıcıyı yenile.
+- navigation.js sunucuda konum, hız ve hedef kontrolünü yapar. public/pilot.js kamera, mini harita ve klavye girişlerini yönetir.
 - public/scene.js robotları Three.js geometrileriyle oluşturur. WebGL 2 yoksa 2D görünüm açılır.
 - public/index.html, public/style.css ve public/client.js lobi ve tahta arayüzünü içerir.
 - test klasöründe kural ve ağ testleri vardır.
@@ -50,9 +59,11 @@ Yeni depo için aşağıdaki adımları izle.
 ## Test listesi
 
 - /health yanıtı {"ok":true} olmalı.
+- Siyahı seç ve botla oyna. Beyaz bot hamle yaptıktan sonra siyahla oyna ve botun cevabını kontrol et. Ayrıl ve beyazla yeni oda kur.
 - İlk sekmede ad yaz ve oda oluştur. Altı karakterli kod ve beyaz taraf görünmeli.
 - İkinci sekmede farklı adla kodu gir. Katıl veya kod alanında Enter ile bağlan. İki ekranda aynı oyuncular ve farklı taraflar görünmeli.
 - Üçüncü sekmede dolu odaya giriş ve hatalı kod reddedilmeli.
+- e2 seçildiğinde fareyle bak, V ile kamera değiştir. Başlangıçta E hamle yapmamalı. W ile e3 üzerine gel, Esc ile geri dön. Piyon e2 üzerinde kalmalı.
 - Beyaz e2 → e4 oynasın. Siyah d7 → d5 oynasın. Beyaz e4 × d5 ile piyonu alsın. Her iki ekrandaki konum ve sıra uyuşmalı.
 - Siyah hamle sırası beyazdayken hareket edememeli. Engelli kale başlangıçta hareket edememeli.
 - Bir sekmeyi kapat. Diğer oyuncu beklemeye dönmeli. Yeni girişte sıfırdan maç başlamalı.

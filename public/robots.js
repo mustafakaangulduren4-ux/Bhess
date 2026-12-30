@@ -1,4 +1,4 @@
-// Boy kare cinsinden. Hız ve hasar ilerideki aşamalar için başlangıç değerleri.
+// Boy kare cinsinden. Yürüme hızı = speed / 4 kare/sn. Hasar henüz etkin değil.
 export const robots = {
   pawn:   {name:'Piyon', symbol:'♟', height:0.65, hp:100, speed:7, damage:12},
   knight: {name:'At',    symbol:'♞', height:0.85, hp:145, speed:6, damage:20},
